@@ -3,31 +3,74 @@ import * as vscode from "vscode";
 const cream = "Cookies & Cream (Cream Light)";
 const cookies = "Cookies & Cream (Cookies Dark)";
 const toggleCommand = "cookiesAndCream.toggleTheme";
+const autoDetect = "window.autoDetectColorScheme";
+const themeSetting = "workbench.colorTheme";
+const preferredLight = "workbench.preferredLightColorTheme";
+const preferredDark = "workbench.preferredDarkColorTheme";
 const fontFamily = "'IBM Plex Mono', 'JetBrains Mono', 'Cascadia Code', monospace";
 
-function nextTheme(current: string | undefined) {
-  if (current === cream) return cookies;
-  if (current === cookies) return cream;
-
+function themeState() {
+  const settings = vscode.workspace.getConfiguration();
+  const automatic = settings.get<boolean>(autoDetect);
   const kind = vscode.window.activeColorTheme.kind;
-  const isLight =
+  const light =
     kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight;
-  return isLight ? cookies : cream;
+  const preferred = light ? preferredLight : preferredDark;
+  const active = settings.get<string>(automatic ? preferred : themeSetting);
+  const theme = settings.inspect<string>(themeSetting);
+  const overridden = theme?.workspaceValue !== undefined;
+  const current = overridden && !automatic ? theme.globalValue : active;
+  const switchToDark = current === cream || (current !== cookies && light);
+  return { active, automatic, overridden, next: switchToDark ? cookies : cream };
 }
 
-function themeState() {
-  const workbench = vscode.workspace.getConfiguration("workbench");
-  const active = workbench.get<string>("colorTheme");
-  const theme = workbench.inspect<string>("colorTheme");
-  const overridden = theme?.workspaceValue !== undefined;
-  const next = nextTheme(overridden ? theme.globalValue : active);
-  return { workbench, active, overridden, next };
+// VS Code writes settings one at a time. Restore prior values if any write fails.
+async function applySettings(changes: Record<string, string | number | boolean>) {
+  const settings = vscode.workspace.getConfiguration(undefined, null);
+  const written = new Map<string, unknown>();
+  try {
+    for (const [key, value] of Object.entries(changes)) {
+      const previous = settings.inspect(key)?.globalValue;
+      if (previous === value) continue;
+      await settings.update(key, value, vscode.ConfigurationTarget.Global);
+      written.set(key, previous);
+    }
+  } catch (error) {
+    const results = await Promise.allSettled(
+      Array.from(written, ([key, previous]) =>
+        settings.update(key, previous, vscode.ConfigurationTarget.Global),
+      ),
+    );
+    if (results.some((result) => result.status === "rejected")) {
+      throw new Error("Could not restore all changes. Check your user settings.");
+    }
+    throw error;
+  }
 }
 
 async function toggleTheme() {
-  const { workbench, overridden, next } = themeState();
-  await workbench.update("colorTheme", next, vscode.ConfigurationTarget.Global);
-
+  const { automatic, overridden, next } = themeState();
+  if (automatic) {
+    if (vscode.workspace.getConfiguration().inspect(autoDetect)?.workspaceValue === true) {
+      void vscode.window.showInformationMessage(
+        "This workspace follows the system appearance. Turn off Window: Auto Detect Color Scheme in Workspace Settings to switch manually.",
+      );
+      return;
+    }
+    const choice = await vscode.window.showInformationMessage(
+      `Switch to ${next} manually?`,
+      {
+        modal: true,
+        detail:
+          "This turns off automatic color scheme detection in your user profile. Your preferred light and dark themes will stay saved.",
+      },
+      "Switch Manually",
+    );
+    if (choice !== "Switch Manually") return;
+    await applySettings({ [themeSetting]: next, [autoDetect]: false });
+  } else {
+    await applySettings({ [themeSetting]: next });
+  }
   if (overridden) {
     void vscode.window.showInformationMessage(
       `Your global theme is now ${next}. This workspace has its own color theme.`,
@@ -40,34 +83,17 @@ async function applyTypography() {
     "Apply the Cookies & Cream font settings to your user profile?",
     {
       modal: true,
-      detail: `Font family: ${fontFamily}\nLine height: 1.6 × font size\nFont ligatures: on`,
+      detail: `${fontFamily}\n\n1.6× line height, 0.2 px letter spacing and ligatures on. Your font size stays the same.`,
     },
     "Apply",
   );
   if (choice !== "Apply") return;
-
-  const editor = vscode.workspace.getConfiguration("editor", null);
-  const settings = { fontFamily, lineHeight: 1.6, fontLigatures: true };
-  const written = new Map<string, unknown>();
-  try {
-    for (const [key, value] of Object.entries(settings)) {
-      const previous = editor.inspect(key)?.globalValue;
-      if (previous === value) continue;
-      await editor.update(key, value, vscode.ConfigurationTarget.Global);
-      written.set(key, previous);
-    }
-  } catch (error) {
-    // VS Code writes these settings separately. Restore earlier writes if a later one fails.
-    const results = await Promise.allSettled(
-      Array.from(written, ([key, previous]) =>
-        editor.update(key, previous, vscode.ConfigurationTarget.Global),
-      ),
-    );
-    if (results.some((result) => result.status === "rejected")) {
-      throw new Error("Could not restore all font settings. Check your editor settings.");
-    }
-    throw error;
-  }
+  await applySettings({
+    "editor.fontFamily": fontFamily,
+    "editor.lineHeight": 1.6,
+    "editor.letterSpacing": 0.2,
+    "editor.fontLigatures": true,
+  });
 }
 
 export function activate(context: vscode.ExtensionContext) {
@@ -76,12 +102,18 @@ export function activate(context: vscode.ExtensionContext) {
   item.command = toggleCommand;
 
   function refresh() {
-    const { active, overridden, next } = themeState();
-    item.text = active === cream ? "Cream" : active === cookies ? "Cookies" : "$(color-mode)";
-    item.tooltip = overridden
-      ? `Switch global theme to ${next}. This workspace has its own color theme.`
-      : `Switch to ${next}`;
-    item.accessibilityInformation = { label: item.tooltip, role: "button" };
+    const { active, automatic, overridden, next } = themeState();
+    const mode = active === cream ? "Cream" : active === cookies ? "Cookies" : undefined;
+    item.text = mode ?? "$(color-mode)";
+    item.tooltip = automatic
+      ? `Switch manually to ${next}. VS Code follows your system appearance.`
+      : overridden
+        ? `Switch global theme to ${next}. This workspace has its own color theme.`
+        : `Switch to ${next}`;
+    item.accessibilityInformation = {
+      label: mode ? `${mode}. ${item.tooltip}` : item.tooltip,
+      role: "button",
+    };
   }
 
   // Queue writes so two quick presses still count as two switches.
@@ -96,7 +128,13 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("cookiesAndCream.applyTypography", applyTypography),
     vscode.window.onDidChangeActiveColorTheme(refresh),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("workbench.colorTheme")) refresh();
+      if (
+        [themeSetting, autoDetect, preferredLight, preferredDark].some((key) =>
+          event.affectsConfiguration(key),
+        )
+      ) {
+        refresh();
+      }
     }),
   );
   refresh();

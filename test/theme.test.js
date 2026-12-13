@@ -98,7 +98,7 @@ for (const [index, theme] of themes.entries()) {
     assert.doesNotMatch(JSON.stringify(theme), /#(?:ffffff|000000)/i);
     for (const value of Object.values(colors)) rgb(value);
     const surfaces = ["editor", "sideBar", "activityBar", "panel"].map(
-      (part) => colors[part + ".background"],
+      (part) => colors[`${part}.background`],
     );
     assert.equal(new Set(surfaces).size, surfaces.length);
     assert.deepEqual(
@@ -107,6 +107,9 @@ for (const [index, theme] of themes.entries()) {
     );
     assert.equal(colors["modernActivityBar.background"], colors["activityBar.background"]);
     assert.equal(colors["terminal.background"], colors["panel.background"]);
+    // VS Code otherwise fades unused symbols after syntax coloring.
+    assert.equal(rgb(colors["editorUnnecessaryCode.opacity"])[3], 255);
+    check("Unused code underline", colors["editorUnnecessaryCode.border"], active, 3);
     for (const [role, scope] of Object.entries({
       keyword: "keyword",
       string: "string",
@@ -162,6 +165,7 @@ for (const [index, theme] of themes.entries()) {
       "rangeHighlightBackground",
       "hoverHighlightBackground",
       "linkedEditingBackground",
+      "foldBackground",
     ];
     const surfaces = new Map();
     for (const [label, base] of [
@@ -170,23 +174,23 @@ for (const [index, theme] of themes.entries()) {
     ]) {
       surfaces.set(label, base);
       for (const key of highlights)
-        surfaces.set(label + " " + key, overlay(colors["editor." + key], base));
+        surfaces.set(`${label} ${key}`, overlay(colors[`editor.${key}`], base));
       for (const change of ["inserted", "removed"]) {
         const line = colors[`diffEditor.${change}LineBackground`];
         const word = colors[`diffEditor.${change}TextBackground`];
         const diff = (bg) => overlay(word, overlay(line, bg));
-        surfaces.set(label + " " + change, diff(base));
+        surfaces.set(`${label} ${change}`, diff(base));
         for (const find of ["findMatchBackground", "findMatchHighlightBackground"]) {
-          const match = colors["editor." + find];
+          const match = colors[`editor.${find}`];
           const selection = colors["editor.selectionBackground"];
           const name = `${label} ${change} ${find}`;
           surfaces.set(name, overlay(match, diff(base)));
-          surfaces.set(name + " with selection", overlay(selection, overlay(match, diff(base))));
-          surfaces.set(name + " above selection", overlay(match, overlay(selection, diff(base))));
-          surfaces.set(name + " below diff", diff(overlay(match, overlay(selection, base))));
+          surfaces.set(`${name} with selection`, overlay(selection, overlay(match, diff(base))));
+          surfaces.set(`${name} above selection`, overlay(match, overlay(selection, diff(base))));
+          surfaces.set(`${name} below diff`, diff(overlay(match, overlay(selection, base))));
         }
         surfaces.set(
-          label + " " + change + " selected",
+          `${label} ${change} selected`,
           overlay(colors["editor.selectionBackground"], diff(base)),
         );
       }
@@ -195,7 +199,7 @@ for (const [index, theme] of themes.entries()) {
     for (const [label, surface] of surfaces) {
       lowest = Math.min(
         lowest,
-        check("Comment on " + label, comment, surface),
+        check(`Comment on ${label}`, comment, surface),
         minimum(label, surface, 4.5),
       );
     }
@@ -207,7 +211,7 @@ for (const [index, theme] of themes.entries()) {
       const base = bg.startsWith("modernActivityBarItem.")
         ? colors["activityBar.background"]
         : colors["editor.background"];
-      check(fg + " on " + bg, colors[fg], overlay(colors[bg], rgb(base)), target);
+      check(`${fg} on ${bg}`, colors[fg], overlay(colors[bg], rgb(base)), target);
     }
     // VS Code uses both "part.foreground" and "part.stateForeground".
     for (const key of Object.keys(colors)) {
@@ -215,7 +219,7 @@ for (const [index, theme] of themes.entries()) {
       if (key !== bg && colors[bg]) on(key, bg);
     }
     for (const part of ["input", "dropdown", "checkbox"])
-      on(part + ".border", part + ".background", 3);
+      on(`${part}.border`, `${part}.background`, 3);
     for (const part of [
       "sideBar",
       "activityBar",
@@ -226,11 +230,12 @@ for (const [index, theme] of themes.entries()) {
       "editorWidget",
       "quickInput",
     ])
-      on("focusBorder", part + ".background", 3);
+      on("focusBorder", `${part}.background`, 3);
     on("list.focusAndSelectionOutline", "list.activeSelectionBackground", 3);
     on("statusBarItem.focusBorder", "statusBar.background", 3);
     on("statusBarItem.hoverForeground", "statusBarItem.activeBackground");
     on("input.placeholderForeground", "input.background");
+    on("editor.foldPlaceholderForeground", "editor.background");
     on("button.foreground", "button.hoverBackground");
     on("button.secondaryForeground", "button.secondaryHoverBackground");
     on("button.secondaryBorder", "button.secondaryBackground", 3);
@@ -274,9 +279,9 @@ for (const [index, theme] of themes.entries()) {
       "findMatchBackground",
       "findMatchHighlightBackground",
     ]) {
-      const bg = overlay(colors["terminal." + key], terminal);
+      const bg = overlay(colors[`terminal.${key}`], terminal);
       for (const name of [...ansi, "terminal.foreground"]) {
-        lowest = Math.min(lowest, check(name + " on " + key, colors[name], bg));
+        lowest = Math.min(lowest, check(`${name} on ${key}`, colors[name], bg));
       }
     }
     t.diagnostic(`Minimum terminal contrast ${lowest.toFixed(2)}:1`);
