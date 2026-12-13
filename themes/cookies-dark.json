@@ -196,6 +196,32 @@
     "editorWarning.foreground": "#d6b47d",
     "editorInfo.foreground": "#88b2cc",
     "editorHint.foreground": "#a79789",
+    "editorLightBulb.foreground": "#d6b47d",
+    "editorLightBulbAutoFix.foreground": "#88b2cc",
+    "editorLightBulbAi.foreground": "#c29ec4",
+    "editorActionList.background": "#201a17",
+    "editorActionList.foreground": "#cfc0b0",
+    "editorActionList.focusBackground": "#3b2c22",
+    "editorActionList.focusForeground": "#eae2d6",
+    "symbolIcon.classForeground": "#c29ec4",
+    "symbolIcon.interfaceForeground": "#c29ec4",
+    "symbolIcon.typeParameterForeground": "#c29ec4",
+    "symbolIcon.structForeground": "#c29ec4",
+    "symbolIcon.enumeratorForeground": "#c29ec4",
+    "symbolIcon.enumeratorMemberForeground": "#d6b47d",
+    "symbolIcon.namespaceForeground": "#c29ec4",
+    "symbolIcon.moduleForeground": "#c29ec4",
+    "symbolIcon.constructorForeground": "#88b2cc",
+    "symbolIcon.functionForeground": "#88b2cc",
+    "symbolIcon.methodForeground": "#88b2cc",
+    "symbolIcon.fieldForeground": "#87bfb4",
+    "symbolIcon.propertyForeground": "#87bfb4",
+    "symbolIcon.variableForeground": "#b7a89a",
+    "symbolIcon.constantForeground": "#d6b47d",
+    "symbolIcon.keywordForeground": "#e09f67",
+    "symbolIcon.stringForeground": "#a3be8c",
+    "symbolIcon.numberForeground": "#d894a6",
+    "symbolIcon.eventForeground": "#d6b47d",
     "problemsErrorIcon.foreground": "#e69584",
     "problemsWarningIcon.foreground": "#d6b47d",
     "problemsInfoIcon.foreground": "#88b2cc",
@@ -283,6 +309,9 @@
     "terminal.findMatchBackground": "#d6a3594c",
     "terminal.findMatchHighlightBackground": "#d6a35925",
     "terminal.tab.activeBorder": "#e09f67",
+    "terminalCommandDecoration.defaultBackground": "#a79789",
+    "terminalCommandDecoration.successBackground": "#a3be8c",
+    "terminalCommandDecoration.errorBackground": "#e69584",
     "terminal.ansiBlack": "#877b71",
     "terminal.ansiRed": "#e69584",
     "terminal.ansiGreen": "#a3be8c",
@@ -364,10 +393,7 @@
   "tokenColors": [
     {
       "name": "Comments",
-      "scope": [
-        "comment",
-        "punctuation.definition.comment"
-      ],
+      "scope": ["comment", "punctuation.definition.comment"],
       "settings": {
         "foreground": "#7a6f66",
         "fontStyle": "italic"
@@ -375,11 +401,7 @@
     },
     {
       "name": "Keywords and declarations",
-      "scope": [
-        "keyword",
-        "storage.type",
-        "storage.modifier"
-      ],
+      "scope": ["keyword", "storage.type", "storage.modifier"],
       "settings": {
         "foreground": "#e09f67"
       }
@@ -415,10 +437,7 @@
     },
     {
       "name": "Strings and template text",
-      "scope": [
-        "string",
-        "punctuation.definition.string"
-      ],
+      "scope": ["string", "punctuation.definition.string"],
       "settings": {
         "foreground": "#a3be8c"
       }
@@ -436,20 +455,14 @@
     },
     {
       "name": "Regular expressions",
-      "scope": [
-        "string.regexp",
-        "constant.regexp"
-      ],
+      "scope": ["string.regexp", "constant.regexp"],
       "settings": {
         "foreground": "#87bfb4"
       }
     },
     {
       "name": "Numbers and units",
-      "scope": [
-        "constant.numeric",
-        "keyword.other.unit"
-      ],
+      "scope": ["constant.numeric", "keyword.other.unit"],
       "settings": {
         "foreground": "#d894a6"
       }
@@ -629,20 +642,14 @@
     },
     {
       "name": "Inline code and list markers",
-      "scope": [
-        "markup.inline.raw",
-        "punctuation.definition.list.begin.markdown"
-      ],
+      "scope": ["markup.inline.raw", "punctuation.definition.list.begin.markdown"],
       "settings": {
         "foreground": "#e09f67"
       }
     },
     {
       "name": "Link text",
-      "scope": [
-        "string.other.link.title",
-        "markup.underline.link"
-      ],
+      "scope": ["string.other.link.title", "markup.underline.link"],
       "settings": {
         "foreground": "#88b2cc",
         "fontStyle": "underline"
@@ -671,10 +678,7 @@
     },
     {
       "name": "Removed lines and errors",
-      "scope": [
-        "markup.deleted",
-        "invalid.illegal"
-      ],
+      "scope": ["markup.deleted", "invalid.illegal"],
       "settings": {
         "foreground": "#e69584"
       }

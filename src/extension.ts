@@ -10,7 +10,8 @@ function nextTheme(current: string | undefined) {
   if (current === cookies) return cream;
 
   const kind = vscode.window.activeColorTheme.kind;
-  const isLight = kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight;
+  const isLight =
+    kind === vscode.ColorThemeKind.Light || kind === vscode.ColorThemeKind.HighContrastLight;
   return isLight ? cookies : cream;
 }
 
@@ -53,7 +54,9 @@ async function applyTypography() {
   } catch (error) {
     // VS Code writes these settings separately. Restore earlier writes if a later one fails.
     const results = await Promise.allSettled(
-      Array.from(written, ([key, previous]) => editor.update(key, previous, vscode.ConfigurationTarget.Global)),
+      Array.from(written, ([key, previous]) =>
+        editor.update(key, previous, vscode.ConfigurationTarget.Global),
+      ),
     );
     if (results.some((result) => result.status === "rejected")) {
       throw new Error("Could not restore all font settings. Check your editor settings.");

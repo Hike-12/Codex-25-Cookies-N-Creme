@@ -12,18 +12,28 @@
   "engines": {
     "vscode": "^1.95.0"
   },
-  "categories": ["Themes"],
+  "categories": [
+    "Themes"
+  ],
   "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#171311",
     "theme": "dark"
   },
   "main": "./dist/extension.js",
-  "extensionKind": ["ui"],
-  "activationEvents": ["onStartupFinished"],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "capabilities": {
-    "untrustedWorkspaces": { "supported": true },
-    "virtualWorkspaces": { "supported": true }
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
   },
   "contributes": {
     "themes": [
@@ -58,7 +68,11 @@
       }
     ]
   },
-  "files": ["dist/extension.js", "themes/*.json", "media/icon.png"],
+  "files": [
+    "dist/extension.js",
+    "themes/*.json",
+    "media/icon.png"
+  ],
   "vsce": {
     "dependencies": false,
     "skipLicense": true

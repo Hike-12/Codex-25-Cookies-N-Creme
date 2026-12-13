@@ -6,7 +6,10 @@ const { contributes } = require("../package.json");
 
 function rgb(hex) {
   assert.match(hex, /^#[\da-f]{6}([\da-f]{2})?$/i);
-  return hex.slice(1).match(/../g).map((value) => Number.parseInt(value, 16));
+  return hex
+    .slice(1)
+    .match(/../g)
+    .map((value) => Number.parseInt(value, 16));
 }
 
 function overlay(color, background) {
@@ -49,7 +52,10 @@ for (const entry of contributes.themes) {
     assert.notEqual(paper, colors["sideBar.background"]);
     assert.notEqual(colors["sideBar.background"], colors["activityBar.background"]);
     for (const [role, scope] of Object.entries({
-      keyword: "keyword", string: "string", function: "entity.name.function", type: "entity.name.type",
+      keyword: "keyword",
+      string: "string",
+      function: "entity.name.function",
+      type: "entity.name.type",
     })) {
       const match = tokenColors.find((rule) => [rule.scope].flat().includes(scope));
       assert.equal(match.settings.foreground, semanticTokenColors[role], role);
@@ -66,14 +72,28 @@ for (const entry of contributes.themes) {
     t.diagnostic(`Editor text ${ink.toFixed(2)}:1`);
 
     for (const part of [
-      "sideBar", "activityBar", "statusBar", "terminal", "input", "button", "badge",
-      "editorWidget", "quickInput", "notifications",
+      "sideBar",
+      "activityBar",
+      "statusBar",
+      "terminal",
+      "input",
+      "button",
+      "badge",
+      "editorWidget",
+      "quickInput",
+      "notifications",
     ]) {
       check(part, colors[`${part}.foreground`], rgb(colors[`${part}.background`]));
     }
     for (const state of [
-      "tab.active", "tab.inactive", "list.activeSelection", "list.inactiveSelection",
-      "list.hover", "list.focus", "button.secondary", "quickInputList.focus",
+      "tab.active",
+      "tab.inactive",
+      "list.activeSelection",
+      "list.inactiveSelection",
+      "list.hover",
+      "list.focus",
+      "button.secondary",
+      "quickInputList.focus",
     ]) {
       check(state, colors[`${state}Foreground`], rgb(colors[`${state}Background`]));
     }
@@ -92,13 +112,17 @@ for (const entry of contributes.themes) {
     }
     check("Keyboard focus", colors.focusBorder, rgb(colors["sideBar.background"]), 3);
     const backgrounds = [
-      "editor.background", "editor.lineHighlightBackground", "editor.selectionBackground",
-      "editor.findMatchBackground", "editor.findMatchHighlightBackground",
+      "editor.background",
+      "editor.lineHighlightBackground",
+      "editor.selectionBackground",
+      "editor.findMatchBackground",
+      "editor.findMatchHighlightBackground",
     ];
     const { comment, ...syntax } = semanticTokenColors;
     for (const key of backgrounds) {
       const surface = overlay(colors[key], paper);
-      for (const [role, value] of Object.entries(syntax)) check(`${role} on ${key}`, value, surface);
+      for (const [role, value] of Object.entries(syntax))
+        check(`${role} on ${key}`, value, surface);
       for (const { name, settings } of tokenColors) {
         if (name === "Comments" || !settings.foreground) continue;
         check(`${name} on ${key}`, settings.foreground, surface);
