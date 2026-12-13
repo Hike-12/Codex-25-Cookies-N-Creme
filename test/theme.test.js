@@ -241,6 +241,12 @@ for (const [index, theme] of themes.entries()) {
     on("button.secondaryBorder", "button.secondaryBackground", 3);
     on("button.secondaryBorder", "button.secondaryHoverBackground", 3);
     on("panelTitle.inactiveForeground", "panel.background");
+    // VS Code renders the plus and minus icons at 70% opacity in both diff layouts.
+    for (const change of ["inserted", "removed"]) {
+      const gutter = overlay(colors[`diffEditorGutter.${change}LineBackground`], paper);
+      check(`${change} marker`, `${colors["icon.foreground"]}b3`, gutter, 3);
+      check(`${change} line number`, colors["editorLineNumber.foreground"], gutter);
+    }
     for (const key of [
       "editorLineNumber.foreground",
       "editorLineNumber.activeForeground",
