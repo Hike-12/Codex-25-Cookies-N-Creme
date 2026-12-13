@@ -15,7 +15,7 @@ function rgb(hex) {
 function overlay(color, background) {
   const channels = rgb(color);
   const alpha = (channels[3] ?? 255) / 255;
-  return rgb(background).map((base, i) => channels[i] * alpha + base * (1 - alpha));
+  return background.map((base, i) => channels[i] * alpha + base * (1 - alpha));
 }
 
 // WCAG relative luminance uses linear sRGB, after blending any highlight over the paper.
@@ -111,16 +111,27 @@ for (const entry of contributes.themes) {
       }
     }
     check("Keyboard focus", colors.focusBorder, rgb(colors["sideBar.background"]), 3);
-    const backgrounds = [
+    const backgrounds = new Map();
+    for (const key of [
       "editor.background",
       "editor.lineHighlightBackground",
       "editor.selectionBackground",
       "editor.findMatchBackground",
       "editor.findMatchHighlightBackground",
-    ];
+    ]) {
+      backgrounds.set(key, overlay(colors[key], rgb(paper)));
+    }
+    // VS Code draws changed words over the diff line tint, even on the active line.
+    for (const change of ["inserted", "removed"]) {
+      const line = colors[`diffEditor.${change}LineBackground`];
+      const word = colors[`diffEditor.${change}TextBackground`];
+      for (const base of ["editor.background", "editor.lineHighlightBackground"]) {
+        const surface = overlay(line, backgrounds.get(base));
+        backgrounds.set(`${change} text on ${base}`, overlay(word, surface));
+      }
+    }
     const { comment, ...syntax } = semanticTokenColors;
-    for (const key of backgrounds) {
-      const surface = overlay(colors[key], paper);
+    for (const [key, surface] of backgrounds) {
       check(`Higher-contrast comments on ${key}`, light ? "#6b5d50" : "#b7a89a", surface);
       for (const [role, value] of Object.entries(syntax)) {
         check(`${role} on ${key}`, value, surface);
