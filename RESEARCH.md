@@ -9,6 +9,14 @@
 
 The ratios are design checks for the extension’s colors. VS Code, other extensions, terminal applications and user settings can change the result. A theme cannot guarantee a symptom-free workday. See the [clinical review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9434525/) for factors beyond software.
 
+## Changes in 0.2.2
+
+Cream now uses separate colors for definitions and calls, and for parameters and operators. In the [Python example](media/cream-python.png), bold indigo marks the definition of `review_quote` and blue marks the calls inside it. The seven accent colors keep the relative HSL saturation difference between the two themes within 18.5–19.8%.
+
+On Cream, primary syntax measures at least 7.80:1 on paper and 7.14:1 on the active line. Comments measure 6.96:1 on paper. The lowest result across the 68 editor backgrounds is 4.74:1. The terminal minimum is 4.87:1.
+
+The Windows shortcut check includes Code Runner 0.12.2. Its fourth keybinding assigns Ctrl+Alt+M to Stop Code Run. VS Code uses an extension binding’s position to set priority. Test both idle and running states if you change the order. [Code Runner bindings](https://github.com/formulahendry/vscode-code-runner/blob/master/package.json#L66-L82) · [VS Code keybinding priority](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/services/keybinding/browser/keybindingService.ts#L566-L622)
+
 ## Checks for 0.2.0
 
 Run `npm test` to repeat the contrast checks. The test composites each translucent layer in sRGB, then calculates WCAG relative luminance. It compares unrounded ratios to the thresholds above.

@@ -24,7 +24,7 @@ Commit and push verified milestones to the project's GitHub remote.
 ## Main prompt
 
 ```text
-Build Cookies & Cream v0.2.1 under the Aliqyaan publisher, a desktop VS Code extension with two warm color
+Build Cookies & Cream v0.2.2 under the Aliqyaan publisher, a desktop VS Code extension with two warm color
 themes and an immediate, one-click switch. Keep the visible separation between
 the editor and sidebar from my Night Owl Dark reference. Use these exact values.
 
@@ -34,11 +34,17 @@ Sidebar                  #ebe3d4           #0f0c0a
 Activity / status bars   #dfd0b8           #060302
 Panel / terminal         #e6dccb           #0b0806
 Borders                  #dfd4c0           #27201c
-Keywords                 #7b361a           #d9aa81
-Strings                  #305228           #aac496
-Functions                #24496c           #96bbd4
-Types                    #613b70           #c6aacd
-Italic comments          #5e5146           #b6aba2
+Keywords                 #89271c           #d9aa81
+Strings                  #285229           #aac496
+Definitions              #30227c bold      #96bbd4
+Calls                    #2f4395           #96bbd4
+Parameters               #003d35           #cfc0b0
+Properties               #1f4254           #8ecbc4
+Operators                #474859           #cfc0b0
+Numbers                  #7a2f55           #d5a6b5
+Constants                #5f460f           #debd80
+Types                    #5a386d           #c6aacd
+Italic comments          #5b5046           #b6aba2
 
 Register Cookies & Cream (Cream Light) in themes/cream-light.json and
 Cookies & Cream (Cookies Dark) in themes/cookies-dark.json from package.json.
@@ -51,7 +57,10 @@ alongside the usual Git symbols. Support modern and classic layouts.
 
 Implement src/extension.ts and bundle it with esbuild.js. Register
 cookiesAndCream.toggleTheme as “Cookies & Cream: Toggle Light / Dark” on
-Ctrl+Alt+M or Cmd+Alt+M on macOS. Read workbench.colorTheme and switch it
+Ctrl+Alt+M or Cmd+Alt+M on macOS. Test with Code Runner installed. Let
+Ctrl+Alt+M stop a running program and switch themes while idle. Support
+Ctrl+K then Ctrl+Shift+M at any time, with Cmd on macOS. Check Python and
+TypeScript with semantic highlighting on and off. Read workbench.colorTheme and switch it
 globally. Show the current mode as Cream or Cookies in a clickable status item.
 Keep it in sync with manual changes. Respect workspace overrides. If VS Code
 follows the OS, ask before turning off automatic switching. Preserve both
@@ -76,7 +85,7 @@ linter and type checker. Remove only proven dead code, then retest.
 
 Package with npm run package. After vsce package succeeds, remove older release
 VSIX files for this extension from the project root. Inspect the archive, install
-locally with code --install-extension cookies-and-cream-0.2.1.vsix and verify
-version 0.2.1.
+locally with code --install-extension cookies-and-cream-0.2.2.vsix and verify
+version 0.2.2.
 Report the VSIX path, test results, Git commit and any limitations.
 ```

@@ -4,13 +4,15 @@ Two warm VS Code themes. **Cream Light** puts cocoa ink on paper. **Cookies Dark
 
 **Ctrl+Alt+M** on Windows and Linux · **Cmd+Alt+M** on macOS
 
-![Cream Light in VS Code with a biscuit sidebar, sage strings and a blue TypeScript function](media/cream-light.png)
+![Cream Light in VS Code with a biscuit sidebar, green strings and a bold indigo function definition](media/cream-light.png)
 
 ![Cookies Dark in VS Code with a roasted sidebar and the same TypeScript function](media/cookies-dark.png)
 
 ## Switch themes
 
 Click **Cream** or **Cookies** in the status bar, use the shortcut or run **Cookies & Cream: Toggle Light / Dark**. From another theme, click the light/dark icon to open the opposite mode.
+
+While Code Runner is running a program on Windows or Linux, **Ctrl+Alt+M** stops it. To switch themes during a run, press **Ctrl+K** then **Ctrl+Shift+M**. The alternate shortcut on macOS is **Cmd+K** then **Cmd+Shift+M**.
 
 The switch changes your user theme. Workspace overrides stay in place. If VS Code follows your system appearance, **Switch Manually** turns off automatic switching with your permission. Your preferred light and dark themes stay saved.
 
@@ -39,13 +41,19 @@ VS Code uses the first available font. Install [IBM Plex Mono](https://github.co
 | Activity and status bars | `#dfd0b8` | `#060302` |
 | Panel and terminal | `#e6dccb` | `#0b0806` |
 | Dividers | `#dfd4c0` | `#27201c` |
-| Keywords | `#7b361a` | `#d9aa81` |
-| Strings | `#305228` | `#aac496` |
-| Functions | `#24496c` | `#96bbd4` |
-| Types | `#613b70` | `#c6aacd` |
-| Italic comments | `#5e5146` | `#b6aba2` |
+| Keywords | `#89271c` | `#d9aa81` |
+| Strings | `#285229` | `#aac496` |
+| Function definitions | `#30227c` (bold) | `#96bbd4` |
+| Calls | `#2f4395` | `#96bbd4` |
+| Parameters | `#003d35` | `#cfc0b0` |
+| Properties | `#1f4254` | `#8ecbc4` |
+| Operators | `#474859` | `#cfc0b0` |
+| Numbers | `#7a2f55` | `#d5a6b5` |
+| Constants | `#5f460f` | `#debd80` |
+| Types | `#5a386d` | `#c6aacd` |
+| Italic comments | `#5b5046` | `#b6aba2` |
 
-On the editor background, primary syntax measures at least **7.77:1** in Cream and **8.75:1** in Cookies. Comments measure **6.80:1** and **8.21:1**. If you added comment overrides for 0.1.0, remove those entries to see the new defaults.
+On the editor background, primary syntax measures at least **7.80:1** in Cream and **8.75:1** in Cookies. Comments measure **6.96:1** and **8.21:1**. If you added comment overrides for 0.1.0, remove those entries to see the new defaults.
 
 Git diffs pair blue additions and orange removals with VS Code’s plus and minus signs. Unused code keeps its color with an underline.
 
@@ -59,7 +67,7 @@ Use Node.js 22 or newer and the VS Code CLI.
 npm ci
 npm test
 npm run package
-code --install-extension cookies-and-cream-0.2.1.vsix
+code --install-extension cookies-and-cream-0.2.2.vsix
 ```
 
 After packaging succeeds, `npm run package` removes older Cookies & Cream release VSIX files from the project root.
