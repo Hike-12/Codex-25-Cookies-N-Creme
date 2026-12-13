@@ -9,6 +9,35 @@
 
 The ratios are design checks for the extension’s colors. VS Code, other extensions, terminal applications and user settings can change the result. A theme cannot guarantee a symptom-free workday. See the [clinical review](https://pmc.ncbi.nlm.nih.gov/articles/PMC9434525/) for factors beyond software.
 
+## Checks for 0.2.0
+
+Run `npm test` to repeat the contrast checks. The test composites each translucent layer in sRGB, then calculates WCAG relative luminance. It compares unrounded ratios to the thresholds above.
+
+| Text or minimum across a group | Cream Light | Cookies Dark |
+| --- | ---: | ---: |
+| Editor text | 13.28:1 | 14.37:1 |
+| Italic comments | 6.80:1 | 8.21:1 |
+| Primary syntax | 7.77:1 | 8.75:1 |
+| Primary syntax on the active line | 7.18:1 | 8.06:1 |
+| Code and comments across 68 backgrounds | 4.68:1 | 4.74:1 |
+| Terminal text and 16 ANSI colors across five backgrounds | 4.87:1 | 5.23:1 |
+
+Primary syntax includes TextMate rules, semantic tokens and bracket colors. The 68 backgrounds include search and selection on top of changed words in Git diffs. The terminal checks cover plain text, active and inactive selections, and current and other search matches.
+
+Both themes keep the requested editor and sidebar colors. On a 0–100 OKLCH lightness scale, the sidebar is 4.1 points darker than the editor in Cream and 3.3 in Cookies. The sidebar to activity bar steps are 5.5 and 5.4. The editor to panel steps are 6.1 and 5.3. Across seven syntax roles, Cookies reduces HSL saturation by 16.2–18.7% relative to Cream.
+
+A separate APCA check gave signed Lc values of +93.7 and −89.0 for editor text, +78.5 and −57.1 for comments. The sign indicates polarity. These readings depend on font size and weight for interpretation.
+
+In VS Code on Windows, blue additions and orange removals stayed distinct in simulated protanopia, deuteranopia and tritanopia. The fills look similar in grayscale. The diff gutter’s plus and minus signs and the hatched gaps still show the direction of the change. Simulations cannot capture every reader’s experience.
+
+### Desktop checks
+
+I installed the VSIX in clean Windows profiles on VS Code 1.95.0 and 1.147.0. Both preserved the original settings at startup. I checked the shortcut, status button, Command Palette, two workspace overrides, system appearance and both paths through the font prompt. Four rapid shortcuts produced four alternating themes. The Windows tests used Cascadia Code at 16 px with 26 px line height and 0.2 px letter spacing after confirmation.
+
+On 1.147.0 I also checked the classic and modern layouts, a narrow 800 px window, both diff layouts, the terminal palette and Find. VS Code draws the diff signs at 70% opacity. The tests include this when checking the signs against their gutter backgrounds. Unused TypeScript symbols kept full opacity with a dashed underline.
+
+In eight shortcut trials per version, the workbench changed theme 103–211 ms after the key event. The test measured the change to the workbench theme class with GPU acceleration disabled. Rendering and machine load affect when you see the result.
+
 ## Source review
 
 All 50 links were visited. The notes below distinguish design ideas from evidence about health. Numbers follow the original reading list.
