@@ -1,0 +1,80 @@
+{
+  "name": "cookies-and-cream",
+  "displayName": "Cookies & Cream",
+  "description": "A pair of warm VS Code themes with a one-click switch between cream paper and dark cocoa.",
+  "version": "0.1.0",
+  "publisher": "hike-12",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hike-12/Codex-25-Cookies-N-Creme.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": ["Themes"],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#171311",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": true }
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Cookies & Cream (Cream Light)",
+        "uiTheme": "vs",
+        "path": "./themes/cream-light.json"
+      },
+      {
+        "label": "Cookies & Cream (Cookies Dark)",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cookies-dark.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "cookiesAndCream.toggleTheme",
+        "category": "Cookies & Cream",
+        "title": "Toggle Light / Dark"
+      },
+      {
+        "command": "cookiesAndCream.applyTypography",
+        "category": "Cookies & Cream",
+        "title": "Apply Recommended Eye-Comfort Font"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "cookiesAndCream.toggleTheme",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m"
+      }
+    ]
+  },
+  "files": ["dist/extension.js", "themes/*.json", "media/icon.png"],
+  "vsce": {
+    "dependencies": false,
+    "skipLicense": true
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "prebuild": "npm run typecheck",
+    "build": "node esbuild.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/theme.test.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
