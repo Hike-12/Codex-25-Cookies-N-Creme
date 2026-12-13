@@ -15,7 +15,7 @@ function rgb(hex) {
 function overlay(color, background) {
   const channels = rgb(color);
   const alpha = (channels[3] ?? 255) / 255;
-  return background.map((base, i) => channels[i] * alpha + base * (1 - alpha));
+  return background.map((base, i) => Math.round(channels[i] * alpha + base * (1 - alpha)));
 }
 
 // WCAG relative luminance uses linear sRGB, after blending any highlight over the paper.
@@ -28,126 +28,257 @@ function luminance(channels) {
 }
 
 function contrast(foreground, background) {
-  const a = luminance(rgb(foreground));
+  const a = luminance(overlay(foreground, background));
   const b = luminance(background);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-assert.equal(contributes.themes.length, 2);
-for (const entry of contributes.themes) {
-  const source = readFileSync(resolve(__dirname, "..", entry.path), "utf8");
-  const theme = JSON.parse(source);
-  const { colors, semanticTokenColors, tokenColors } = theme;
-  const paper = colors["editor.background"];
-  const light = entry.uiTheme === "vs";
+function check(label, foreground, background, minimum = 4.5) {
+  const ratio = contrast(foreground, background);
+  assert.ok(
+    ratio >= minimum,
+    `${label} (${foreground} on rgb(${background})) measures ${ratio.toFixed(3)}:1, expected ${minimum}:1`,
+  );
+  return ratio;
+}
 
-  test(`${entry.label} has a valid, consistent palette`, () => {
+function saturation(color) {
+  const values = rgb(color);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  return (max - min) / (255 - Math.abs(max + min - 255));
+}
+
+const themes = contributes.themes.map(({ path }) =>
+  JSON.parse(readFileSync(resolve(__dirname, "..", path), "utf8")),
+);
+const [cream, cookies] = themes;
+
+test("Both palettes cover the same roles and keep dark accents subdued", () => {
+  assert.equal(themes.length, 2);
+  assert.deepEqual(Object.keys(cream.colors), Object.keys(cookies.colors));
+  assert.deepEqual(
+    cream.tokenColors.map((r) => r.scope),
+    cookies.tokenColors.map((r) => r.scope),
+  );
+  assert.deepEqual(
+    Object.keys(cream.semanticTokenColors),
+    Object.keys(cookies.semanticTokenColors),
+  );
+  for (const role of [
+    "keyword",
+    "string",
+    "function",
+    "type",
+    "property",
+    "number",
+    "enumMember",
+  ]) {
+    const reduction =
+      1 -
+      saturation(cookies.semanticTokenColors[role]) / saturation(cream.semanticTokenColors[role]);
+    assert.ok(
+      reduction >= 0.15 && reduction <= 0.2,
+      `${role} HSL saturation reduced by ${(100 * reduction).toFixed(1)}%`,
+    );
+  }
+});
+
+for (const [index, theme] of themes.entries()) {
+  const entry = contributes.themes[index];
+  const { colors, semanticTokenColors, tokenColors } = theme;
+  const paper = rgb(colors["editor.background"]);
+  const active = overlay(colors["editor.lineHighlightBackground"], paper);
+  const comment = semanticTokenColors.comment.foreground;
+
+  test(`${theme.name} has distinct surfaces and consistent token styles`, () => {
     assert.equal(theme.name, entry.label);
-    assert.equal(theme.type, light ? "light" : "dark");
+    assert.equal(theme.type, entry.uiTheme === "vs" ? "light" : "dark");
     assert.equal(theme.semanticHighlighting, true);
-    if (light) assert.doesNotMatch(source, /#ffffff/i);
+    assert.doesNotMatch(JSON.stringify(theme), /#(?:ffffff|000000)/i);
     for (const value of Object.values(colors)) rgb(value);
-    assert.equal(Object.keys(colors).filter((key) => key.startsWith("terminal.ansi")).length, 16);
-    assert.equal(colors["panel.background"], colors["sideBar.background"]);
-    assert.notEqual(paper, colors["sideBar.background"]);
-    assert.notEqual(colors["sideBar.background"], colors["activityBar.background"]);
+    const surfaces = ["editor", "sideBar", "activityBar", "panel"].map(
+      (part) => colors[part + ".background"],
+    );
+    assert.equal(new Set(surfaces).size, surfaces.length);
+    assert.deepEqual(
+      surfaces.slice(0, 2),
+      index === 0 ? ["#f6f1e7", "#ebe3d4"] : ["#171311", "#0f0c0a"],
+    );
+    assert.equal(colors["modernActivityBar.background"], colors["activityBar.background"]);
+    assert.equal(colors["terminal.background"], colors["panel.background"]);
     for (const [role, scope] of Object.entries({
       keyword: "keyword",
       string: "string",
       function: "entity.name.function",
       type: "entity.name.type",
+      number: "constant.numeric",
+      property: "variable.other.property",
+      operator: "keyword.operator",
     })) {
       const match = tokenColors.find((rule) => [rule.scope].flat().includes(scope));
       assert.equal(match.settings.foreground, semanticTokenColors[role], role);
     }
+    assert.equal(semanticTokenColors.comment.italic, true);
+    const comments = tokenColors.find((r) => [r.scope].flat().includes("comment"));
+    assert.deepEqual(comments.settings, { foreground: comment, fontStyle: "italic" });
   });
 
-  test(`${entry.label} text and controls meet their contrast targets`, (t) => {
-    function check(name, foreground, background, min = 4.5) {
-      const ratio = contrast(foreground, background);
-      assert.ok(ratio >= min, `${name} measures ${ratio.toFixed(2)}:1, expected at least ${min}:1`);
-      return ratio;
-    }
-    const ink = check("Editor text", colors["editor.foreground"], rgb(paper), 7);
-    t.diagnostic(`Editor text ${ink.toFixed(2)}:1`);
+  test(`${theme.name} keeps code and comments readable on highlights`, (t) => {
+    const ink = check("Editor", colors["editor.foreground"], paper, 7);
+    const syntax = new Set([
+      colors["editor.foreground"],
+      ...Object.entries(semanticTokenColors)
+        .filter(([role]) => role !== "comment")
+        .map(([, rule]) => rule.foreground ?? rule),
+      ...tokenColors
+        .filter((r) => r.name !== "Comments")
+        .map((r) => r.settings.foreground)
+        .filter(Boolean),
+      ...Object.entries(colors)
+        .filter(([key]) => key.startsWith("editorBracketHighlight."))
+        .map(([, value]) => value),
+    ]);
+    const minimum = (label, bg, target) =>
+      Math.min(...Array.from(syntax, (value) => check(label, value, bg, target)));
+    const plain = minimum("Editor", paper, 7);
+    const current = minimum("Active line", active, 7);
+    const comments = check("Comments", comment, paper);
+    t.diagnostic(
+      `Text ${ink.toFixed(2)}:1, comments ${comments.toFixed(2)}:1, minimum syntax ${plain.toFixed(2)}:1 (${current.toFixed(2)}:1 on active line)`,
+    );
 
+    // Diff words sit on tinted lines. Check search and selection both above and below them.
+    const highlights = [
+      "selectionBackground",
+      "inactiveSelectionBackground",
+      "selectionHighlightBackground",
+      "wordHighlightBackground",
+      "wordHighlightStrongBackground",
+      "wordHighlightTextBackground",
+      "findMatchBackground",
+      "findMatchHighlightBackground",
+      "findRangeHighlightBackground",
+      "rangeHighlightBackground",
+      "hoverHighlightBackground",
+      "linkedEditingBackground",
+    ];
+    const surfaces = new Map();
+    for (const [label, base] of [
+      ["paper", paper],
+      ["active", active],
+    ]) {
+      surfaces.set(label, base);
+      for (const key of highlights)
+        surfaces.set(label + " " + key, overlay(colors["editor." + key], base));
+      for (const change of ["inserted", "removed"]) {
+        const line = colors[`diffEditor.${change}LineBackground`];
+        const word = colors[`diffEditor.${change}TextBackground`];
+        const diff = (bg) => overlay(word, overlay(line, bg));
+        surfaces.set(label + " " + change, diff(base));
+        for (const find of ["findMatchBackground", "findMatchHighlightBackground"]) {
+          const match = colors["editor." + find];
+          const selection = colors["editor.selectionBackground"];
+          const name = `${label} ${change} ${find}`;
+          surfaces.set(name, overlay(match, diff(base)));
+          surfaces.set(name + " with selection", overlay(selection, overlay(match, diff(base))));
+          surfaces.set(name + " above selection", overlay(match, overlay(selection, diff(base))));
+          surfaces.set(name + " below diff", diff(overlay(match, overlay(selection, base))));
+        }
+        surfaces.set(
+          label + " " + change + " selected",
+          overlay(colors["editor.selectionBackground"], diff(base)),
+        );
+      }
+    }
+    let lowest = Infinity;
+    for (const [label, surface] of surfaces) {
+      lowest = Math.min(
+        lowest,
+        check("Comment on " + label, comment, surface),
+        minimum(label, surface, 4.5),
+      );
+    }
+    t.diagnostic(`Minimum text contrast across ${surfaces.size} surfaces ${lowest.toFixed(2)}:1`);
+  });
+
+  test(`${theme.name} controls, focus and Git labels stay visible`, () => {
+    function on(fg, bg, target) {
+      const base = bg.startsWith("modernActivityBarItem.")
+        ? colors["activityBar.background"]
+        : colors["editor.background"];
+      check(fg + " on " + bg, colors[fg], overlay(colors[bg], rgb(base)), target);
+    }
+    // VS Code uses both "part.foreground" and "part.stateForeground".
+    for (const key of Object.keys(colors)) {
+      const bg = key.replace(/foreground$/, "background").replace(/Foreground$/, "Background");
+      if (key !== bg && colors[bg]) on(key, bg);
+    }
+    for (const part of ["input", "dropdown", "checkbox"])
+      on(part + ".border", part + ".background", 3);
     for (const part of [
       "sideBar",
       "activityBar",
+      "editor",
+      "panel",
       "statusBar",
-      "terminal",
       "input",
-      "button",
-      "badge",
       "editorWidget",
       "quickInput",
-      "notifications",
-    ]) {
-      check(part, colors[`${part}.foreground`], rgb(colors[`${part}.background`]));
-    }
-    for (const state of [
-      "tab.active",
-      "tab.inactive",
-      "list.activeSelection",
-      "list.inactiveSelection",
-      "list.hover",
-      "list.focus",
-      "button.secondary",
-      "quickInputList.focus",
-    ]) {
-      check(state, colors[`${state}Foreground`], rgb(colors[`${state}Background`]));
-    }
-    for (const [key, value] of Object.entries(colors)) {
-      if (key.startsWith("terminal.ansi")) check(key, value, rgb(colors["terminal.background"]));
-      if (key.startsWith("gitDecoration.")) {
-        check(key, value, rgb(colors["sideBar.background"]));
-        check(key, value, rgb(colors["list.activeSelectionBackground"]));
-      }
-      if (key.startsWith("editorBracketHighlight.") || key.startsWith("editorLineNumber.")) {
-        check(key, value, rgb(paper));
-      }
-      if (/^editorGutter\.(added|modified|deleted)Background$/.test(key)) {
-        check(key, value, rgb(paper), 3);
-      }
-    }
-    check("Keyboard focus", colors.focusBorder, rgb(colors["sideBar.background"]), 3);
-    const backgrounds = new Map();
+    ])
+      on("focusBorder", part + ".background", 3);
+    on("list.focusAndSelectionOutline", "list.activeSelectionBackground", 3);
+    on("statusBarItem.focusBorder", "statusBar.background", 3);
+    on("statusBarItem.hoverForeground", "statusBarItem.activeBackground");
+    on("input.placeholderForeground", "input.background");
+    on("button.foreground", "button.hoverBackground");
+    on("button.secondaryForeground", "button.secondaryHoverBackground");
+    on("button.secondaryBorder", "button.secondaryBackground", 3);
+    on("button.secondaryBorder", "button.secondaryHoverBackground", 3);
+    on("panelTitle.inactiveForeground", "panel.background");
     for (const key of [
-      "editor.background",
-      "editor.lineHighlightBackground",
-      "editor.selectionBackground",
-      "editor.findMatchBackground",
-      "editor.findMatchHighlightBackground",
+      "editorLineNumber.foreground",
+      "editorLineNumber.activeForeground",
+      "editorCodeLens.foreground",
+      "editorGhostText.foreground",
     ]) {
-      backgrounds.set(key, overlay(colors[key], rgb(paper)));
+      check(key, colors[key], active);
     }
-    // VS Code draws changed words over the diff line tint, even on the active line.
-    for (const change of ["inserted", "removed"]) {
-      const line = colors[`diffEditor.${change}LineBackground`];
-      const word = colors[`diffEditor.${change}TextBackground`];
-      for (const base of ["editor.background", "editor.lineHighlightBackground"]) {
-        const surface = overlay(line, backgrounds.get(base));
-        backgrounds.set(`${change} text on ${base}`, overlay(word, surface));
+    for (const key of Object.keys(colors)) {
+      if (
+        key.startsWith("gitDecoration.") ||
+        /^list\.(error|warning|deemphasized)Foreground$/.test(key)
+      ) {
+        for (const surface of [
+          "sideBar.background",
+          "list.activeSelectionBackground",
+          "list.inactiveSelectionBackground",
+          "list.hoverBackground",
+        ])
+          on(key, surface);
       }
+      if (/^editorGutter\.(added|modified|deleted)Background$/.test(key))
+        check(key, colors[key], paper, 3);
     }
-    const { comment, ...syntax } = semanticTokenColors;
-    for (const [key, surface] of backgrounds) {
-      check(`Higher-contrast comments on ${key}`, light ? "#6b5d50" : "#b7a89a", surface);
-      for (const [role, value] of Object.entries(syntax)) {
-        check(`${role} on ${key}`, value, surface);
-      }
-      for (const { name, settings } of tokenColors) {
-        if (name === "Comments" || !settings.foreground) continue;
-        check(`${name} on ${key}`, settings.foreground, surface);
-      }
-    }
+  });
 
-    // Keep the specified muted comments explicit, separate from the AA checks above.
-    const comments = tokenColors.find((rule) => rule.name === "Comments");
-    assert.equal(comments.settings.fontStyle, "italic");
-    assert.deepEqual(comment, { foreground: light ? "#8c8072" : "#7a6f66", italic: true });
-    assert.equal(comments.settings.foreground, comment.foreground);
-    const ratio = contrast(comment.foreground, rgb(paper));
-    t.diagnostic(`Muted comments ${ratio.toFixed(2)}:1 (below AA for normal text)`);
+  test(`${theme.name} terminal colors on plain, selected and searched text`, (t) => {
+    const ansi = Object.keys(colors).filter((key) => key.startsWith("terminal.ansi"));
+    assert.equal(ansi.length, 16);
+    const terminal = rgb(colors["terminal.background"]);
+    let lowest = Infinity;
+    for (const key of [
+      "background",
+      "selectionBackground",
+      "inactiveSelectionBackground",
+      "findMatchBackground",
+      "findMatchHighlightBackground",
+    ]) {
+      const bg = overlay(colors["terminal." + key], terminal);
+      for (const name of [...ansi, "terminal.foreground"]) {
+        lowest = Math.min(lowest, check(name + " on " + key, colors[name], bg));
+      }
+    }
+    t.diagnostic(`Minimum terminal contrast ${lowest.toFixed(2)}:1`);
   });
 }
