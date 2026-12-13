@@ -54,17 +54,57 @@ const themes = contributes.themes.map(({ path }) =>
 );
 const [cream, cookies] = themes;
 
-test("Both palettes cover the same roles and keep dark accents subdued", () => {
+const declarationRule = cream.tokenColors.find(
+  (r) => r.name === "Function and method declarations",
+);
+const declarationRoles = [
+  "function.declaration",
+  "method.declaration",
+  "function.definition",
+  "method.definition",
+];
+
+test("Cream distinguishes definitions, calls, arguments and the other primary syntax roles", () => {
+  const tokens = cream.semanticTokenColors;
+  const ink = declarationRule.settings.foreground;
+  assert.equal(declarationRule.settings.fontStyle, "bold");
+  assert.ok(declarationRule.scope.includes("entity.name.function.python"));
+  for (const role of declarationRoles) {
+    assert.deepEqual(tokens[role], { foreground: ink, bold: true });
+  }
+  assert.equal(tokens.method, tokens.function);
+  assert.equal(tokens["variable.classMember:python"], tokens.property);
+  const properties = cream.tokenColors.find((r) => r.name === "Properties");
+  assert.ok(properties.scope.includes("meta.attribute.python"));
+  const colors = [
+    ink,
+    tokens.function,
+    tokens.parameter,
+    tokens.variable,
+    tokens.operator,
+    tokens.keyword,
+    tokens.type,
+    tokens.number,
+    tokens.string,
+    tokens.property,
+    tokens.enumMember,
+    tokens.comment.foreground,
+  ];
+  assert.equal(new Set(colors).size, colors.length);
+});
+
+test("Both palettes cover the same base roles and keep dark accents subdued", () => {
   assert.equal(themes.length, 2);
   assert.deepEqual(Object.keys(cream.colors), Object.keys(cookies.colors));
-  assert.deepEqual(
-    cream.tokenColors.map((r) => r.scope),
-    cookies.tokenColors.map((r) => r.scope),
-  );
-  assert.deepEqual(
-    Object.keys(cream.semanticTokenColors),
-    Object.keys(cookies.semanticTokenColors),
-  );
+  for (const rule of cookies.tokenColors) {
+    const lightRule = cream.tokenColors.find((r) => r.name === rule.name);
+    for (const scope of [rule.scope].flat()) {
+      assert.ok([lightRule.scope].flat().includes(scope), scope);
+    }
+  }
+  for (const role of Object.keys(cookies.semanticTokenColors)) {
+    assert.ok(Object.hasOwn(cream.semanticTokenColors, role), role);
+  }
   for (const role of [
     "keyword",
     "string",
@@ -117,6 +157,7 @@ for (const [index, theme] of themes.entries()) {
       type: "entity.name.type",
       number: "constant.numeric",
       property: "variable.other.property",
+      parameter: "variable.parameter",
       operator: "keyword.operator",
     })) {
       const match = tokenColors.find((rule) => [rule.scope].flat().includes(scope));
