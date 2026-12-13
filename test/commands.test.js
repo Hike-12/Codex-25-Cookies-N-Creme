@@ -57,7 +57,7 @@ function activate(user = {}, workspace = {}) {
   });
   module.exports.activate({ subscriptions: [] });
   assert.equal(writes.length, 0);
-  assert.equal(item.command, contributes.keybindings[0].command);
+  assert.equal(item.command, "cookiesAndCream.toggleTheme");
   return {
     item,
     settings,
@@ -68,6 +68,27 @@ function activate(user = {}, workspace = {}) {
     font: commands.get("cookiesAndCream.applyTypography"),
   };
 }
+
+test("The theme shortcut wins while Code Runner is idle and leaves Stop available during runs", () => {
+  const bindings = contributes.keybindings;
+  const command = "cookiesAndCream.toggleTheme";
+  const primary = bindings.findIndex(
+    (rule) => rule.key === "ctrl+alt+m" && rule.command === command,
+  );
+
+  // VS Code weights extension defaults by position. Code Runner registers Stop fourth.
+  assert.ok(primary >= 3, "Keep Ctrl+Alt+M at or after Code Runner's fourth binding");
+  assert.equal(bindings[primary].when, "!isMac && !code-runner.codeRunning");
+  for (const [key, when] of [
+    ["ctrl+k ctrl+shift+m", "!isMac"],
+    ["cmd+k cmd+shift+m", "isMac"],
+    ["cmd+alt+m", "isMac"],
+  ]) {
+    assert.ok(
+      bindings.some((rule) => rule.command === command && rule.key === key && rule.when === when),
+    );
+  }
+});
 
 test("A burst of toggles is ordered and a failed write does not block the next switch", async () => {
   const { toggle, writes, item, settings } = activate({ [theme]: "Other Dark" });

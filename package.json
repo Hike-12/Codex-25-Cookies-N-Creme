@@ -63,8 +63,23 @@
     "keybindings": [
       {
         "command": "cookiesAndCream.toggleTheme",
+        "key": "ctrl+k ctrl+shift+m",
+        "when": "!isMac"
+      },
+      {
+        "command": "cookiesAndCream.toggleTheme",
+        "key": "cmd+k cmd+shift+m",
+        "when": "isMac"
+      },
+      {
+        "command": "cookiesAndCream.toggleTheme",
+        "key": "cmd+alt+m",
+        "when": "isMac"
+      },
+      {
+        "command": "cookiesAndCream.toggleTheme",
         "key": "ctrl+alt+m",
-        "mac": "cmd+alt+m"
+        "when": "!isMac && !code-runner.codeRunning"
       }
     ]
   },
