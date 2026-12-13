@@ -1,6 +1,6 @@
 # Cookies & Cream
 
-**Cream Light** pairs cocoa ink with warm paper. **Cookies Dark** puts vanilla text on espresso. In both themes the sidebar sits a shade deeper than the editor. Look for caramel keywords, sage strings and blue functions.
+**Cream Light** pairs cocoa ink with warm paper. **Cookies Dark** puts vanilla text on espresso. Both use a deeper sidebar, caramel keywords, sage strings and blue functions.
 
 ![Cream Light in VS Code, showing the biscuit sidebar and a TypeScript function](media/cream-light.png)
 
@@ -44,17 +44,17 @@ Editor text has a contrast ratio of **14.01:1** in Cream and **14.37:1** in Cook
 <details>
 <summary>Use higher-contrast comments</summary>
 
-Merge these entries into your user settings to raise comment contrast to **5.17:1** in Cream and **6.53:1** in Cookies.
+Merge these entries into your user settings to raise comment contrast to **5.64:1** in Cream and **7.98:1** in Cookies. These colors also stay above 4.5:1 on selections and search matches.
 
 ```json
 {
   "editor.tokenColorCustomizations": {
-    "[Cookies & Cream (Cream Light)]": { "comments": "#706357" },
-    "[Cookies & Cream (Cookies Dark)]": { "comments": "#a79789" }
+    "[Cookies & Cream (Cream Light)]": { "comments": "#6b5d50" },
+    "[Cookies & Cream (Cookies Dark)]": { "comments": "#b7a89a" }
   },
   "editor.semanticTokenColorCustomizations": {
-    "[Cookies & Cream (Cream Light)]": { "rules": { "comment": "#706357" } },
-    "[Cookies & Cream (Cookies Dark)]": { "rules": { "comment": "#a79789" } }
+    "[Cookies & Cream (Cream Light)]": { "rules": { "comment": "#6b5d50" } },
+    "[Cookies & Cream (Cookies Dark)]": { "rules": { "comment": "#b7a89a" } }
   }
 }
 ```

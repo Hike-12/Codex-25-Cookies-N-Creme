@@ -15,15 +15,20 @@ function nextTheme(current: string | undefined) {
   return isLight ? cookies : cream;
 }
 
-async function toggleTheme() {
+function themeState() {
   const workbench = vscode.workspace.getConfiguration("workbench");
+  const active = workbench.get<string>("colorTheme");
   const theme = workbench.inspect<string>("colorTheme");
   const overridden = theme?.workspaceValue !== undefined;
-  const current = overridden ? theme.globalValue : workbench.get<string>("colorTheme");
-  const next = nextTheme(current);
+  const next = nextTheme(overridden ? theme.globalValue : active);
+  return { workbench, active, overridden, next };
+}
+
+async function toggleTheme() {
+  const { workbench, overridden, next } = themeState();
   await workbench.update("colorTheme", next, vscode.ConfigurationTarget.Global);
 
-  if (overridden && theme.workspaceValue !== next) {
+  if (overridden) {
     void vscode.window.showInformationMessage(
       `Your global theme is now ${next}. This workspace has its own color theme.`,
     );
@@ -41,7 +46,7 @@ async function applyTypography() {
   );
   if (choice !== "Apply") return;
 
-  const editor = vscode.workspace.getConfiguration("editor");
+  const editor = vscode.workspace.getConfiguration("editor", null);
   const settings = { fontFamily, lineHeight: 1.6, fontLigatures: true };
   const written = new Map<string, unknown>();
   try {
@@ -71,9 +76,11 @@ export function activate(context: vscode.ExtensionContext) {
   item.command = toggleCommand;
 
   function refresh() {
-    const current = vscode.workspace.getConfiguration("workbench").get<string>("colorTheme");
-    item.text = current === cream ? "Cream" : current === cookies ? "Cookies" : "$(color-mode)";
-    item.tooltip = `Switch to ${nextTheme(current)}`;
+    const { active, overridden, next } = themeState();
+    item.text = active === cream ? "Cream" : active === cookies ? "Cookies" : "$(color-mode)";
+    item.tooltip = overridden
+      ? `Switch global theme to ${next}. This workspace has its own color theme.`
+      : `Switch to ${next}`;
     item.accessibilityInformation = { label: item.tooltip, role: "button" };
   }
 

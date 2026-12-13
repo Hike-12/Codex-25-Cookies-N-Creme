@@ -121,8 +121,10 @@ for (const entry of contributes.themes) {
     const { comment, ...syntax } = semanticTokenColors;
     for (const key of backgrounds) {
       const surface = overlay(colors[key], paper);
-      for (const [role, value] of Object.entries(syntax))
+      check(`Higher-contrast comments on ${key}`, light ? "#6b5d50" : "#b7a89a", surface);
+      for (const [role, value] of Object.entries(syntax)) {
         check(`${role} on ${key}`, value, surface);
+      }
       for (const { name, settings } of tokenColors) {
         if (name === "Comments" || !settings.foreground) continue;
         check(`${name} on ${key}`, settings.foreground, surface);
@@ -136,6 +138,5 @@ for (const entry of contributes.themes) {
     assert.equal(comments.settings.foreground, comment.foreground);
     const ratio = contrast(comment.foreground, rgb(paper));
     t.diagnostic(`Muted comments ${ratio.toFixed(2)}:1 (below AA for normal text)`);
-    check("Optional higher-contrast comments", light ? "#706357" : "#a79789", rgb(paper));
   });
 }
