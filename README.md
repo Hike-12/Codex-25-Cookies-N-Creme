@@ -58,6 +58,8 @@ Use Node.js 22 or newer and the VS Code CLI.
 ```sh
 npm ci
 npm test
-npx @vscode/vsce package
-code --install-extension cookies-and-cream-0.2.0.vsix
+npm run package
+code --install-extension cookies-and-cream-0.2.1.vsix
 ```
+
+After packaging succeeds, `npm run package` removes older Cookies & Cream release VSIX files from the project root.

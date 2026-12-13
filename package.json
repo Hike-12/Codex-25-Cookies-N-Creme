@@ -2,8 +2,8 @@
   "name": "cookies-and-cream",
   "displayName": "Cookies & Cream",
   "description": "A pair of warm VS Code themes with a one-click switch between cream paper and dark cocoa.",
-  "version": "0.2.0",
-  "publisher": "hike-12",
+  "version": "0.2.1",
+  "publisher": "Aliqyaan",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
@@ -83,7 +83,8 @@
     "build": "node esbuild.js",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test test/*.test.js",
-    "package": "vsce package"
+    "package": "vsce package",
+    "postpackage": "node scripts/remove-old-packages.js"
   },
   "devDependencies": {
     "@types/vscode": "1.95.0",

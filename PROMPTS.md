@@ -24,7 +24,7 @@ Commit and push verified milestones to the project's GitHub remote.
 ## Main prompt
 
 ```text
-Build Cookies & Cream v0.2.0, a desktop VS Code extension with two warm color
+Build Cookies & Cream v0.2.1 under the Aliqyaan publisher, a desktop VS Code extension with two warm color
 themes and an immediate, one-click switch. Keep the visible separation between
 the editor and sidebar from my Night Owl Dark reference. Use these exact values.
 
@@ -74,7 +74,9 @@ in HSL. Verify the actual shortcut, click, manual switching,
 font cancellation and confirmation in VS Code. Run the test suite, Knip, formatter,
 linter and type checker. Remove only proven dead code, then retest.
 
-Package with npx @vscode/vsce package. Inspect the archive, install locally with
-code --install-extension cookies-and-cream-0.2.0.vsix and verify version 0.2.0.
+Package with npm run package. After vsce package succeeds, remove older release
+VSIX files for this extension from the project root. Inspect the archive, install
+locally with code --install-extension cookies-and-cream-0.2.1.vsix and verify
+version 0.2.1.
 Report the VSIX path, test results, Git commit and any limitations.
 ```
